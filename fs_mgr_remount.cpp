@@ -477,10 +477,7 @@ bool do_remount(Fstab& fstab, const std::vector<std::string>& partition_args,
         }
     }
 
-    // Disable verity.
-    auto verity_result = SetVerityState(false /* enable_verity */);
-
-    // Treat error as fatal and suggest reboot only if verity is enabled.
+    // Disable verity only if verity is enabled on any partition.
     // TODO(b/260041315): We check the device mapper for any "<partition>-verity" device present
     // instead of checking ro.boot.veritymode because emulator has incorrect property value.
     bool must_disable_verity = false;
@@ -491,6 +488,7 @@ bool do_remount(Fstab& fstab, const std::vector<std::string>& partition_args,
         }
     }
     if (must_disable_verity) {
+        auto verity_result = SetVerityState(false /* enable_verity */);
         if (!verity_result.success) {
             return false;
         }
